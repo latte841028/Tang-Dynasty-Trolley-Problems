@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>三吏三別：大唐電車難題</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --panel: #18181b;
+      --panel-2: #111114;
+      --text: #e4e4e7;
+      --muted: #a1a1aa;
+      --border: #27272a;
+      --accent: #991b1b;
+      --accent-2: #7f1d1d;
+      --accent-soft: rgba(153, 27, 27, 0.18);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Serif TC", "PMingLiU", serif;
+      background: linear-gradient(180deg, #09090b, #0f0f12 35%, #09090b);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 980px;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .card {
+      background: rgba(24, 24, 27, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.35);
+      backdrop-filter: blur(8px);
+    }
+
+    .center { text-align: center; }
+    .title {
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      letter-spacing: 0.2em;
+      color: #b91c1c;
+      margin: 0 0 16px;
+    }
+    .subtitle {
+      font-size: clamp(1.1rem, 2vw, 1.6rem);
+      color: var(--muted);
+      letter-spacing: 0.3em;
+      margin-bottom: 36px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .lead, .body-text {
+      font-size: 1.05rem;
+      line-height: 1.95;
+      color: #d4d4d8;
+    }
+    .notice {
+      margin-top: 18px;
+      padding: 16px 18px;
+      border-left: 4px solid var(--accent);
+      background: rgba(39,39,42,0.6);
+      color: var(--muted);
+      border-radius: 8px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 28px;
+    }
+
+    button {
+      border: 1px solid transparent;
+      background: var(--accent);
+      color: white;
+      border-radius: 12px;
+      padding: 14px 22px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+      font-family: inherit;
+    }
+    button:hover { transform: translateY(-1px); background: #b91c1c; }
+    button.secondary {
+      background: #27272a;
+      border-color: #3f3f46;
+      color: var(--text);
+    }
+    button.secondary:hover { background: #3f3f46; }
+    button.option {
+      width: 100%;
+      text-align: left;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: #d4d4d8;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 14px;
+      border-radius: 14px;
+    }
+    button.option:hover {
+      border-color: var(--accent);
+      background: #19191d;
+    }
+
+    .option-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #27272a;
+      color: var(--muted);
+      flex: 0 0 auto;
+      font-weight: bold;
+    }
+
+    .poem {
+      display: inline-block;
+      padding: 14px 22px;
+      border-top: 1px solid #52525b;
+      border-bottom: 1px solid #52525b;
+      color: var(--muted);
+      font-style: italic;
+      margin: 10px 0 24px;
+      line-height: 1.8;
+    }
+
+    .role-box, .score-box, .result-box {
+      background: #0f0f12;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+
+    .meter {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      background: rgba(9,9,11,0.85);
+      border: 1px solid #3f3f46;
+      border-radius: 14px;
+      padding: 12px 16px;
+      min-width: 136px;
+      z-index: 10;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.3);
+      backdrop-filter: blur(10px);
+    }
+    .meter small {
+      display: block;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .meter strong {
+      font-size: 1.6rem;
+      color: #f4f4f5;
+    }
+
+    .progress {
+      margin-top: 18px;
+      width: 100%;
+      height: 10px;
+      background: #18181b;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #27272a;
+    }
+    .progress > div {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #7f1d1d, #b91c1c);
+      transition: width 0.35s ease;
+    }
+
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+    }
+
+    .dilemma {
+      font-size: 1.45rem;
+      line-height: 1.9;
+      border-left: 4px solid var(--accent);
+      padding-left: 18px;
+      color: #f4f4f5;
+      margin-bottom: 28px;
+    }
+
+    .consequence {
+      font-size: 1.2rem;
+      line-height: 2;
+      color: #e4e4e7;
+      text-align: center;
+    }
+
+    .big-score {
+      font-size: 4rem;
+      color: #dc2626;
+      margin: 6px 0;
+    }
+
+    .ending-quote {
+      font-size: 1.4rem;
+      line-height: 1.9;
+      border-left: 4px solid #52525b;
+      padding-left: 18px;
+      margin: 10px 0 28px;
+      text-align: left;
+    }
+
+    .muted { color: var(--muted); }
+    .mt-20 { margin-top: 20px; }
+    .mt-28 { margin-top: 28px; }
+    .hidden { display: none; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 720px) {
+      .app { padding: 16px; }
+      .card { padding: 20px; border-radius: 16px; }
+      .meter {
+        position: static;
+        margin: 0 auto 14px;
+        width: fit-content;
+      }
+      .dilemma { font-size: 1.2rem; }
+      .consequence { font-size: 1.05rem; }
+      .big-score { font-size: 3rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="container">
+      <div id="meter" class="meter hidden">
+        <small>無奈指數</small>
+        <strong id="meterScore">0</strong>
+      </div>
+      <div id="screen"></div>
+    </div>
+  </div>
+
+  <script>
+    const GAME_DATA = [
+      {
+        id: "xin_an",
+        title: "新安吏",
+        poem: "客行新安道，喧呼聞點兵。借問新安吏：縣小更無丁？",
+        context: "安史之亂爆發，朝廷軍隊潰敗。為了補充前線兵力，朝廷下達了殘酷的徵兵令。新安縣的壯丁早已被抽乾，如今連未成年的「中男」（十八歲以下少年）也要被強徵入伍。",
+        role: "新安縣令（徵兵官）",
+        questions: [
+          {
+            dilemma: "朝廷下達了死命令，明日必須湊齊五百兵丁送往洛陽前線。村裡現在只剩下尚未成年的少年與哀嚎的母親。如果你強徵他們，這些孩子多半會死在殘酷的戰場；如果你不徵，你將因違抗軍令被斬首，且防線若崩潰，叛軍將會屠城。",
+            options: [
+              { text: "強徵未成年少年入伍", consequence: "伴隨著母親們撕心裂肺的哀號，你將這些瘦弱的孩子送往了死地。你保住了自己的官職與後方的防線，但每晚你都能在夢中聽見無辜亡魂的哭泣。你活下來了，但靈魂已經死去。", helplessness: 20 },
+              { text: "抗命拒絕徵兵，上書求情", consequence: "你堅守了良知，但朝廷認為你動搖軍心，立刻派人將你斬首示眾。隨後接任的冷酷官員依然強徵了這些少年。你的死毫無意義，新安縣依然化為充滿哭聲的焦土。", helplessness: 30 },
+              { text: "散盡家財並搜刮富戶，試圖賄賂上級延緩期限", consequence: "你得罪了當地權貴，勉強換來了三天的寬限。但三天後，催命符再次下達，權貴也趁機報復，將你一家老小全數充軍。你不僅沒救下人，還賠上了全家。", helplessness: 35 }
+            ]
+          }
+        ]
+      },
+      {
+        id: "tong_guan",
+        title: "潼關吏",
+        poem: "艱難奮長戟，萬古用一夫。哀哉桃林戰，百萬化為魚。",
+        context: "哥舒翰大軍在靈寶戰敗，長安危在旦夕。潼關是保衛首都的最後屏障。你作為守關將領，必須日夜修築防禦工事，抵擋安祿山的叛軍。",
+        role: "潼關守關將領",
+        questions: [
+          {
+            dilemma: "為了趕築防禦城牆，士兵與徵調來的民夫已經連續三天三夜沒有合眼，死於過度勞累的人越來越多，軍心開始渙散。此時叛軍的先頭部隊已經出現在地平線上。",
+            options: [
+              { text: "揮舞皮鞭，強迫他們繼續日夜修築", consequence: "城牆在千鈞一髮之際修好了，你們勉強擋住了叛軍的第一波攻勢。但在城牆下，堆滿了活活累死的民夫屍體，士兵們看你的眼神充滿了仇恨與絕望。", helplessness: 25 },
+              { text: "讓軍民休息半日，恢復體力", consequence: "疲憊的軍民終於得到了一絲喘息。然而，叛軍趁防禦未完備時發動猛攻。潼關被破，你戰死沙場，隨後叛軍長驅直入，洗劫了長安城，死傷百萬。", helplessness: 35 },
+              { text: "主將親自帶頭，與民夫一同日夜搬運巨石", consequence: "你的行為感動了部分軍民，但血肉之軀終究敵不過過勞。你在搬運時力竭暈倒，隨後被巨石壓斷雙腿。失去主將的潼關陷入混亂，三天後被叛軍輕易攻破。", helplessness: 30 }
+            ]
+          },
+          {
+            dilemma: "成千上萬從洛陽逃難來的飢民湧向潼關，哀求入關。但關內的糧草僅夠守軍維持一個月，若開關放人，不僅糧草崩潰，叛軍細作也可能混入。",
+            options: [
+              { text: "緊閉關門，見死不救", consequence: "你站在高高的城牆上，聽著城下數萬難民的哭喊聲逐漸微弱。幾天後，城外全是餓死和被叛軍屠殺的屍體。潼關守住了，但你保護的究竟是什麼？", helplessness: 30 },
+              { text: "開關接納所有難民", consequence: "難民湧入，關內糧食迅速耗盡。不到半個月，守軍因飢餓失去戰鬥力，軍營中甚至爆發了瘟疫與人吃人的慘劇。最終潼關不攻自破。", helplessness: 35 },
+              { text: "只挑選青壯年入關充軍，將老弱婦孺拒之門外", consequence: "關外爆發了骨肉分離的慘劇，哀嚎聲震天。雖然你補充了兵力，但這些被迫與家人死別的新兵毫無戰意，甚至在夜裡引發了營嘯，互相殘殺。", helplessness: 40 }
+            ]
+          }
+        ]
+      },
+      {
+        id: "shi_hao",
+        title: "石壕吏",
+        poem: "暮投石壕村，有吏夜捉人。老翁踰牆走，老婦出門看。",
+        context: "戰事吃緊，官府的徵兵已經到了不分男女老幼、不擇手段的地步。深夜，兇狠的差役猛踹你家的房門，準備強行抓人充軍。",
+        role: "石壕村老婦人",
+        questions: [
+          {
+            dilemma: "你的三個兒子都在鄴城戍邊，兩個已經戰死。家裡只剩下你、年邁的老伴，以及還在哺乳期的兒媳和嗷嗷待哺的孫子。差役怒吼著要帶走家裡唯一的成年勞動力——你的兒媳。",
+            options: [
+              { text: "讓老伴翻牆逃跑，自己挺身而出頂替兒媳", consequence: "你向差役哭訴，自願跟隨他們去軍營給士兵做飯。你拖著殘破的身軀踏上征途，不久後便在冰冷的軍營中過勞病死，再也沒見到家人。", helplessness: 30 },
+              { text: "抱住差役的腿苦苦哀求，試圖保護全家", consequence: "差役一腳將你踹開，打碎了你的肋骨。他們冷酷地將驚恐的兒媳強行拖走。失去母親的孫子在幾天後活活餓死，你的老伴也因悲痛交加而自盡。", helplessness: 40 },
+              { text: "讓兒媳帶著孫子從後門逃跑，自己與老伴面對差役", consequence: "差役發現人跑了，勃然大怒。他們將你和老伴毒打一頓後，放火燒了茅草屋。兒媳雖逃脫，但在這兵荒馬亂的荒山野嶺中，孤兒寡母也難以存活。", helplessness: 35 }
+            ]
+          }
+        ]
+      },
+      {
+        id: "xin_hun",
+        title: "新婚別",
+        poem: "兔絲附蓬麻，引蔓故不長。嫁女與征夫，不如棄路旁。",
+        context: "昨日你才剛披上紅蓋頭，與心愛的人結為連理。今日一早，徵兵的文書就送到了門口。你的丈夫被編入了前往前線的死士營，九死一生。",
+        role: "剛過門的新婦",
+        questions: [
+          {
+            dilemma: "看著穿上簡陋鎧甲、默默流淚的丈夫，你知道他這一去極有可能化為白骨。逃兵是死罪，但上戰場也是送死。作為他的妻子，你在最後一刻要對他說什麼？",
+            options: [
+              { text: "強忍悲痛，勉勵他為國殺敵，勿念家室", consequence: "你將所有的悲傷咽下，告訴他「莫以新婦念」。三個月後，你收到的是他戰死的陣亡通知。你用一生的守寡，換來了他在軍中的名譽。", helplessness: 25 },
+              { text: "拉住他的衣袖，哀求他連夜一起逃入深山", consequence: "你們逃入深山，過著野人般心驚膽戰的生活。幾個月後，朝廷的搜山隊抓住了你們。你的丈夫被以逃兵罪斬首，你被充為官妓，生不如死。", helplessness: 35 },
+              { text: "用剪刀自毀容貌，以死相逼求差役放過他", consequence: "差役冷笑著看著你鮮血淋漓的臉，嘲諷道：「國家缺的是拿刀的死士，不是漂亮的女人。」丈夫依然被無情拖走，而你帶著殘破的容貌，在絕望中苟活。", helplessness: 30 }
+            ]
+          }
+        ]
+      },
+      {
+        id: "chui_lao",
+        title: "垂老別",
+        poem: "四郊未寧靜，垂老不得安。子孫陣亡盡，焉用身獨完！",
+        context: "安史之亂已持續多年。你的子孫全部在戰爭中陣亡，你已經是個風燭殘年、牙齒脫落的老翁。然而，朝廷的徵兵令再次下達，這次連你這個老骨頭也不放過。",
+        role: "孤苦無依的老翁",
+        questions: [
+          {
+            dilemma: "你年邁的妻子癱瘓在床，若你離開，她必死無疑。但若你抗拒徵兵，差役立刻就會燒毀你的茅屋，將你們打死。面對這絕望的處境，你該如何選擇？",
+            options: [
+              { text: "拋下病妻，毅然從軍", consequence: "你向老妻磕了個頭，拄著拐杖走向軍營。你的妻子在你走後第二天便死去了。而你，甚至沒能走到戰場，便死在了急行軍的泥濘道路上。", helplessness: 30 },
+              { text: "緊閉柴門，與老妻相擁等死", consequence: "差役見你不出來，直接放火點燃了你們的茅草屋。在熊熊烈火中，你緊緊抱著老妻。與其被這個瘋狂的世界撕碎，你們選擇了在火海中一同化為灰燼。", helplessness: 35 },
+              { text: "狠心拿石頭砸斷自己的腿，試圖逃避兵役", consequence: "差役見你成了廢人，吐了口唾沫轉身離開，卻順手搶走了你們僅剩的半袋口糧。傷口感染加上飢餓，你和老妻在哀嚎中痛苦地捱了十幾天才死去。", helplessness: 45 }
+            ]
+          }
+        ]
+      },
+      {
+        id: "wu_jia",
+        title: "無家別",
+        poem: "寂寞天寶後，園廬但蒿藜。我里百餘家，世亂各東西。",
+        context: "歷經數年的殘酷戰爭，你僥倖從死人堆裡爬了出來，被遣返回鄉。然而當你回到故鄉，發現村莊早已荒蕪，長滿野草，一百多戶人家如今只剩空蕩蕩的廢墟，你的親人全都不知所蹤。",
+        role: "僥倖生還的歸鄉老兵",
+        questions: [
+          {
+            dilemma: "你孑然一身，剛想在廢墟中種點糧食苟活。沒想到，地方官員見你回來，立刻又派人來抓你，要將你重新編入軍隊去平定其他地區的叛亂。你一無所有，連可以保護的「家」都沒有了。",
+            options: [
+              { text: "麻木地接受命運，再次拿起武器", consequence: "你像一具行屍走肉般再次穿上軍裝。你不知道自己在為何而戰，沒有國，沒有家，只有無盡的殺戮，直到你最終倒在某個不知名的荒野。", helplessness: 40 },
+              { text: "殺死來抓你的差役，落草為寇", consequence: "無盡的壓迫終於逼瘋了你。你殺死了差役逃入山林。為了生存，你開始劫掠其他和你一樣可憐的平民。你曾經是保家衛國的士兵，如今卻成了製造悲劇的惡鬼。", helplessness: 45 },
+              { text: "選擇自我了斷，結束這毫無希望的一生", consequence: "你看著滿目瘡痍的故鄉，走到曾經的家門前，在那棵枯死的歪脖子樹上掛了一根麻繩。你終於獲得了永恆的寧靜，但這個世界依然在地獄中輪迴。", helplessness: 45 }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const state = {
+      gameState: 'start',
+      currentLevelIdx: 0,
+      currentQuestionIdx: 0,
+      helplessnessScore: 0,
+      selectedOption: null
+    };
+
+    const screen = document.getElementById('screen');
+    const meter = document.getElementById('meter');
+    const meterScore = document.getElementById('meterScore');
+
+    function getCurrentLevel() {
+      return GAME_DATA[state.currentLevelIdx];
+    }
+
+    function getCurrentQuestion() {
+      const level = getCurrentLevel();
+      return level?.questions[state.currentQuestionIdx];
+    }
+
+    function getEndingMessage() {
+      if (state.helplessnessScore <= 220) return '你盡力在殘酷的現實中尋找最不壞的結果，做出了許多痛苦的妥協。你深刻體會到「存者且偷生，死者長已矣」的悲涼與無奈。';
+      if (state.helplessnessScore <= 250) return '你試圖在亂世中保留一絲人性或進行反抗，但國破家亡的洪流依然無情地吞噬了你。你的掙扎換來的往往是更大的悲劇。';
+      return '極端的絕望與無奈徹底壓垮了你。無論是反抗、逃避還是自我毀滅，這就是安史之亂中千千萬萬平民走投無路的真實寫照。';
+    }
+
+    function getEpitaph() {
+      const s = state.helplessnessScore;
+      if (s <= 220) return '其人困於兵燹，進退皆錯，終以委曲求全苟存片刻。非其怯也，世道不容善終耳。史書無名，然一聲長嘆，足記亂世之苦。';
+      if (s <= 250) return '其人心存不忍，亦嘗抗爭，然國破家亡，匹夫之力終不能回天。掙扎愈深，創痛愈烈，誠所謂蒼生一粟，浮沉於洪流。';
+      return '其人行至絕境，或抗、或逃、或自毀，皆無生門。嗚呼，非人失其道，實時代驅人入淵。觀其一死，可知天下萬民之哀。';
+    }
+
+    function updateMeter() {
+      meterScore.textContent = state.helplessnessScore;
+      meter.classList.toggle('hidden', state.gameState === 'start' || state.gameState === 'end');
+    }
+
+    function startGame() {
+      state.gameState = 'intro';
+      state.currentLevelIdx = 0;
+      state.currentQuestionIdx = 0;
+      state.helplessnessScore = 0;
+      state.selectedOption = null;
+      render();
+    }
+
+    function toQuestion() {
+      state.gameState = 'question';
+      render();
+    }
+
+    function chooseOption(index) {
+      const option = getCurrentQuestion().options[index];
+      state.selectedOption = option;
+      state.helplessnessScore += option.helplessness;
+      state.gameState = 'consequence';
+      render();
+    }
+
+    function nextStep() {
+      const level = getCurrentLevel();
+      if (state.currentQuestionIdx < level.questions.length - 1) {
+        state.currentQuestionIdx += 1;
+        state.gameState = 'question';
+      } else if (state.currentLevelIdx < GAME_DATA.length - 1) {
+        state.currentLevelIdx += 1;
+        state.currentQuestionIdx = 0;
+        state.gameState = 'intro';
+      } else {
+        state.gameState = 'end';
+      }
+      state.selectedOption = null;
+      render();
+    }
+
+    function goHome() {
+      state.gameState = 'start';
+      render();
+    }
+
+    function progressPercent() {
+      return (state.currentLevelIdx / GAME_DATA.length) * 100;
+    }
+
+    function renderStart() {
+      return `
+        <div class="card center">
+          <h1 class="title">三吏三別</h1>
+          <div class="subtitle">大唐電車難題</div>
+          <div class="card" style="background:rgba(24,24,27,.45); border-color:#27272a; text-align:left;">
+            <p class="lead">公元755年，安史之亂爆發，大唐盛世從此跌入人間地獄。戰火蔓延，餓殍遍野，十室九空。</p>
+            <p class="lead">詩聖杜甫以其筆墨，記錄下了這場浩劫中底層平民的血淚，寫成了流傳千古的《三吏三別》。</p>
+            <div class="notice">本遊戲將帶你回到那個絕望的年代。你將面臨六個殘酷的「電車難題」。在這裡，沒有完美的選擇，只有不同形式的犧牲與痛苦。</div>
+          </div>
+          <div class="btn-row">
+            <button onclick="startGame()">進入亂世</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderIntro() {
+      const level = getCurrentLevel();
+      return `
+        <div class="card">
+          <div class="center">
+            <h2 class="title" style="font-size:2.4rem; margin-bottom:8px;">${level.title}</h2>
+            <div class="poem">「${level.poem}」</div>
+          </div>
+
+          <div class="body-text"><strong style="color:#ef4444;">歷史背景</strong><br>${level.context}</div>
+          <div class="role-box mt-20">
+            <div class="muted">本關扮演角色</div>
+            <div style="font-size:1.15rem; margin-top:6px;">${level.role}</div>
+          </div>
+          <div class="result-box mt-20">
+            <div class="muted" style="margin-bottom:8px;">杜甫的沉吟</div>
+            <div class="body-text">亂離之世，百姓如草，官吏亦多為命所驅。吾所寫者，非奇談壯烈，乃尋常人家在兵火下最真實的哭聲。讀此詩者，願知國亂之禍，先落蒼生。</div>
+          </div>
+
+          <div class="btn-row">
+            <button onclick="toQuestion()">面臨抉擇</button>
+          </div>
+
+          <div class="progress"><div style="width:${progressPercent()}%"></div></div>
+        </div>
+      `;
+    }
+
+    function renderQuestion() {
+      const level = getCurrentLevel();
+      const question = getCurrentQuestion();
+      const optionsHtml = question.options.map((option, idx) => `
+        <button class="option" onclick="chooseOption(${idx})">
+          <span class="option-badge">${String.fromCharCode(65 + idx)}</span>
+          <span>${option.text}</span>
+        </button>
+      `).join('');
+
+      return `
+        <div class="card">
+          <div class="label-row">
+            <span>第 ${state.currentLevelIdx + 1} 關：${level.title}</span>
+            <span>抉擇 ${state.currentQuestionIdx + 1}/${level.questions.length}</span>
+          </div>
+          <div class="dilemma">${question.dilemma}</div>
+          <div>${optionsHtml}</div>
+        </div>
+      `;
+    }
+
+    function renderConsequence() {
+      const option = state.selectedOption;
+      return `
+        <div class="card center" style="border-color:#7f1d1d; box-shadow:0 0 30px ${'rgba(153,27,27,0.18)'};">
+          <div style="font-size:4rem; margin-bottom:12px;">☠</div>
+          <h3 style="font-size:2rem; letter-spacing:.2em; margin:0 0 20px;">歷史的代價</h3>
+          <div class="consequence">${option.consequence}</div>
+          <div class="score-box mt-28" style="display:inline-block; padding:14px 22px;">
+            <span class="muted">無奈指數</span>
+            <strong style="color:#ef4444; font-size:1.4rem; margin-left:8px;">+${option.helplessness}</strong>
+          </div>
+          <div class="btn-row">
+            <button onclick="nextStep()">繼續前行</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderEnd() {
+      return `
+        <div class="card center">
+          <div style="font-size:4rem; margin-bottom:10px;">🔥</div>
+          <h1 class="title" style="font-size:3rem; margin-bottom:8px; color:#f4f4f5;">亂世如萍</h1>
+          <div class="muted" style="margin-bottom:24px;">遊戲結束</div>
+
+          <div class="big-score">${state.helplessnessScore}</div>
+          <div class="muted">最終無奈指數</div>
+
+          <div class="ending-quote">「${getEndingMessage()}」</div>
+
+          <div class="result-box" style="text-align:left; line-height:1.95; color:#a1a1aa;">
+            <p>杜甫的《三吏三別》之所以被稱為「詩史」，正是因為它沒有給出英雄主義的解答，而是赤裸裸地展現了國家機器在崩潰邊緣時，對底層百姓的極度壓榨。</p>
+            <p>在剛才的選擇中，無論你怎麼選，都無法迎來 Happy Ending。這並非刻意刁難，而是安史之亂中無數家庭的真實絕境。</p>
+            <p style="color:#e4e4e7;"><strong>願天下再無干戈，願蒼生免於流離。</strong></p>
+          </div>
+
+          <div class="result-box mt-20" style="text-align:left;">
+            <div class="muted" style="margin-bottom:8px;">史官點評與墓誌銘</div>
+            <div class="body-text">${getEpitaph()}</div>
+          </div>
+
+          <div class="btn-row">
+            <button class="secondary" onclick="startGame()">重新體驗</button>
+            <button class="secondary" onclick="goHome()">返回標題</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      updateMeter();
+      if (state.gameState === 'start') screen.innerHTML = renderStart();
+      else if (state.gameState === 'intro') screen.innerHTML = renderIntro();
+      else if (state.gameState === 'question') screen.innerHTML = renderQuestion();
+      else if (state.gameState === 'consequence') screen.innerHTML = renderConsequence();
+      else if (state.gameState === 'end') screen.innerHTML = renderEnd();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    render();
+  </script>
+</body>
+</html>
